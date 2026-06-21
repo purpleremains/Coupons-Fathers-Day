@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Father's Day</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Oswald:wght@500;600;700&family=Spline+Sans:wght@400;500;600&display=swap');
+
+:root{
+  --bg-top:#101a30; --bg-bot:#0a1120; --slot:#16223e;
+  --brass:#d9a441; --brass-hi:#f3cf7a; --cream:#f6efe0;
+  --ink:#28221a; --ink-soft:#6b5f4c;
+  --font-body:'Spline Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-disp:'Fraunces', Georgia, serif;
+  --font-tick:'Oswald', 'Arial Narrow', sans-serif;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+body{
+  min-height:100vh;
+  background:radial-gradient(120% 80% at 50% -10%, var(--bg-top) 0%, var(--bg-bot) 70%);
+  color:var(--cream);
+  font-family:var(--font-body);
+  padding:32px 18px 90px;
+  overflow-x:hidden;
+}
+
+#confetti{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:60; }
+
+.header{ max-width:720px; margin:0 auto; text-align:center; }
+.badge{ display:flex; justify-content:center; margin-bottom:18px; }
+.badge-ring{
+  width:104px; height:104px; border-radius:50%;
+  border:2px solid var(--brass);
+  box-shadow:0 0 0 4px rgba(217,164,65,.12), inset 0 0 0 6px rgba(217,164,65,.18);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 35%, rgba(217,164,65,.22), transparent 70%);
+}
+.badge-top{ font-family:var(--font-tick); font-size:7.5px; letter-spacing:1.5px; color:var(--brass-hi); }
+.badge-big{ font-family:var(--font-tick); font-weight:700; font-size:22px; color:var(--brass-hi); line-height:1; margin:2px 0; }
+.badge-bot{ font-family:var(--font-tick); font-size:8px; letter-spacing:2.4px; color:var(--brass); }
+
+.eyebrow{ font-family:var(--font-tick); font-size:12px; letter-spacing:4px; color:var(--brass); margin:0 0 8px; text-transform:uppercase; }
+.greeting{ font-family:var(--font-disp); font-weight:600; font-size:clamp(40px,11vw,68px); line-height:.95; margin:0 0 14px; color:var(--cream); letter-spacing:-.5px; }
+.sub{ font-size:15px; line-height:1.5; color:rgba(246,239,224,.66); max-width:440px; margin:0 auto; }
+
+.progress-wrap{ margin-top:22px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.progress-bar{ width:min(280px,80%); height:6px; border-radius:99px; background:rgba(246,239,224,.12); overflow:hidden; }
+.progress-fill{ height:100%; border-radius:99px; background:linear-gradient(90deg,var(--brass),var(--brass-hi)); width:0%; transition:width 600ms cubic-bezier(.22,1,.36,1); }
+.progress-label{ font-family:var(--font-tick); font-size:11px; letter-spacing:2px; color:rgba(246,239,224,.55); }
+
+.grid{ max-width:760px; margin:38px auto 0; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+
+.card{
+  position:relative; border:1px solid rgba(217,164,65,.18); border-radius:18px;
+  background:linear-gradient(180deg,var(--slot),#111a30); padding:9px; cursor:pointer;
+  text-align:left; box-shadow:0 14px 30px rgba(0,0,0,.35);
+  opacity:0; transform:translateY(14px); animation:cbRise .6s cubic-bezier(.22,1,.36,1) forwards;
+  font-family:var(--font-body); width:100%; color:inherit;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.card:hover{ transform:translateY(-4px); box-shadow:0 22px 40px rgba(0,0,0,.45); }
+.card:active{ transform:translateY(-1px) scale(.995); }
+
+.ticket{ position:relative; display:flex; min-height:118px; border-radius:11px;
+  background:linear-gradient(180deg,var(--cream),#efe6d3); overflow:hidden; transition:opacity .3s; }
+.ticket.done{ opacity:.78; }
+
+.stub{ width:86px; flex-shrink:0; position:relative; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:6px; }
+.stub-bar{ position:absolute; left:0; top:0; bottom:0; width:4px; }
+.stub-icon{ font-size:30px; line-height:1; }
+.stub-no{ font-family:var(--font-tick); font-size:11px; letter-spacing:1.5px; color:var(--ink); font-weight:600; }
+
+.perf{ position:absolute; top:8px; bottom:8px; left:86px; width:0; border-left:2px dashed rgba(40,34,26,.28); }
+.notch{ position:absolute; left:78px; width:18px; height:18px; border-radius:50%; background:var(--slot); }
+.notch.top{ top:-9px; } .notch.bot{ bottom:-9px; }
+
+.body{ padding:14px 16px 14px 18px; display:flex; flex-direction:column; justify-content:center; flex:1; }
+.card-title{ font-family:var(--font-disp); font-size:19px; font-weight:600; color:var(--ink); margin:0 0 4px; }
+.card-desc{ font-size:12.5px; line-height:1.4; color:var(--ink-soft); margin:0 0 8px; }
+.card-hint{ font-family:var(--font-tick); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-soft); }
+.card-hint.done{ color:#9a8a3a; }
+
+.mini-stamp{ position:absolute; top:14px; right:-6px; transform:rotate(-12deg);
+  font-family:var(--font-tick); font-weight:700; font-size:13px; letter-spacing:2px; color:#b5532b;
+  border:2.5px solid #b5532b; border-radius:5px; padding:2px 8px; background:rgba(181,83,43,.06); }
+.mini-stamp.pop{ animation:cbStampPop .35s ease both; }
+
+.footer{ max-width:760px; margin:34px auto 0; display:flex; justify-content:space-between;
+  align-items:center; flex-wrap:wrap; gap:12px; }
+.foot-note{ font-family:var(--font-tick); font-size:11px; letter-spacing:2px; color:rgba(246,239,224,.4); text-transform:uppercase; }
+.reset-btn{ font-family:var(--font-tick); font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+  color:rgba(246,239,224,.55); background:transparent; border:1px solid rgba(246,239,224,.18);
+  border-radius:99px; padding:7px 16px; cursor:pointer; }
+
+.sound-btn{ position:fixed; bottom:18px; right:18px; width:46px; height:46px; border-radius:50%;
+  border:1px solid rgba(217,164,65,.4); background:rgba(22,34,62,.92); color:var(--cream);
+  font-size:18px; cursor:pointer; z-index:70; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+
+.backdrop{ position:fixed; inset:0; background:rgba(6,10,20,.72); backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center;
+  padding:18px; z-index:50; }
+.modal{ position:relative; width:min(460px,100%);
+  background:linear-gradient(180deg,var(--slot),#0f1830); border:1px solid rgba(217,164,65,.3);
+  border-radius:22px; padding:18px; box-shadow:0 30px 70px rgba(0,0,0,.55);
+  animation:cbPop .32s cubic-bezier(.22,1.2,.36,1) both; }
+.close-btn{ position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%;
+  border:none; background:rgba(246,239,224,.12); color:var(--cream); font-size:14px; cursor:pointer; z-index:2; }
+
+.big-ticket-wrap{ perspective:900px; }
+.big-ticket{ position:relative; display:flex; min-height:190px; border-radius:14px;
+  background:linear-gradient(180deg,var(--cream),#ece2cd); overflow:hidden;
+  box-shadow:0 12px 28px rgba(0,0,0,.4); margin-top:6px; }
+.big-stub{ width:118px; flex-shrink:0; position:relative; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px; }
+.big-icon{ font-size:46px; line-height:1; }
+.big-no{ font-family:var(--font-tick); font-size:14px; letter-spacing:2px; color:var(--ink); font-weight:600; }
+.big-perf{ position:absolute; top:8px; bottom:8px; left:118px; width:0; border-left:2px dashed rgba(40,34,26,.28); }
+.big-notch{ position:absolute; left:110px; width:22px; height:22px; border-radius:50%; background:var(--slot); }
+.big-notch.top{ top:-10px; } .big-notch.bot{ bottom:-10px; }
+.big-body{ padding:22px 22px 22px 26px; display:flex; flex-direction:column; justify-content:center; flex:1; }
+.big-eyebrow{ font-family:var(--font-tick); font-size:10px; letter-spacing:3px; color:#a87f2f; margin:0 0 8px; }
+.big-title{ font-family:var(--font-disp); font-size:27px; font-weight:600; color:var(--ink); margin:0 0 8px; line-height:1.05; }
+.big-desc{ font-size:14px; line-height:1.5; color:var(--ink-soft); margin:0; }
+
+.big-stamp{ position:absolute; top:50%; left:56%;
+  transform:translate(-50%,-50%) rotate(-14deg);
+  display:flex; flex-direction:column; align-items:center; border:4px solid #b5532b; border-radius:8px;
+  padding:6px 16px; color:#b5532b; background:rgba(181,83,43,.05); pointer-events:none; }
+.big-stamp.slam{ animation:cbSlam .5s cubic-bezier(.3,1.4,.5,1) both; }
+.big-stamp-text{ font-family:var(--font-tick); font-weight:700; font-size:26px; letter-spacing:3px; line-height:1; }
+.big-stamp-date{ font-family:var(--font-tick); font-size:11px; letter-spacing:2px; margin-top:2px; }
+
+.redeem-btn{ width:100%; margin-top:16px; padding:3px; border-radius:14px; border:none;
+  background:linear-gradient(180deg,var(--brass-hi),var(--brass)); cursor:pointer;
+  box-shadow:0 8px 0 #9c7321, 0 14px 24px rgba(0,0,0,.4); transition:transform .08s ease, box-shadow .08s ease; }
+.redeem-btn:hover{ filter:brightness(1.04); }
+.redeem-btn:active{ transform:translateY(6px); box-shadow:0 2px 0 #9c7321, 0 6px 12px rgba(0,0,0,.4); }
+.redeem-btn-inner{ display:block; padding:15px 0; border-radius:11px; font-family:var(--font-tick);
+  font-weight:700; font-size:17px; letter-spacing:3px; text-transform:uppercase; color:#3a2a08;
+  background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 60%); }
+
+.done-row{ margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.done-text{ font-family:var(--font-tick); font-size:12px; letter-spacing:1.5px; color:var(--brass-hi); text-transform:uppercase; }
+.done-btn{ font-family:var(--font-tick); font-size:13px; letter-spacing:2px; text-transform:uppercase;
+  color:var(--cream); background:rgba(246,239,224,.1); border:1px solid rgba(246,239,224,.2);
+  border-radius:99px; padding:9px 22px; cursor:pointer; }
+
+.pin-modal{ position:relative; width:min(340px,100%);
+  background:linear-gradient(180deg,var(--slot),#0f1830); border:1px solid rgba(217,164,65,.3);
+  border-radius:22px; padding:26px 22px; box-shadow:0 30px 70px rgba(0,0,0,.55); text-align:center;
+  animation:cbPop .3s cubic-bezier(.22,1.2,.36,1) both; }
+.pin-lock{ font-size:30px; line-height:1; }
+.pin-title{ font-family:var(--font-disp); font-weight:600; font-size:20px; color:var(--cream); margin:8px 0 4px; }
+.pin-msg{ font-size:13px; color:rgba(246,239,224,.6); margin:0 0 16px; }
+.pin-input{ width:170px; text-align:center; font-family:var(--font-tick); font-size:24px; letter-spacing:12px;
+  padding:10px 0 10px 12px; border-radius:12px; border:1px solid rgba(217,164,65,.35);
+  background:rgba(246,239,224,.08); color:var(--cream); outline:none; }
+.pin-input:focus{ border-color:var(--brass-hi); box-shadow:0 0 0 3px rgba(217,164,65,.18); }
+.pin-err{ min-height:15px; font-family:var(--font-tick); font-size:11px; letter-spacing:1px;
+  color:#e08b6b; margin:10px 0 0; text-transform:uppercase; }
+.pin-actions{ display:flex; gap:10px; margin-top:14px; }
+.pin-actions button{ flex:1; font-family:var(--font-tick); font-size:13px; letter-spacing:2px;
+  text-transform:uppercase; border-radius:99px; padding:11px 0; cursor:pointer; }
+.pin-cancel{ color:var(--cream); background:rgba(246,239,224,.1); border:1px solid rgba(246,239,224,.2); }
+.pin-confirm{ color:#3a2a08; border:none; font-weight:700;
+  background:linear-gradient(180deg,var(--brass-hi),var(--brass)); }
+.shake{ animation:cbShake .4s; }
+@keyframes cbShake{ 0%,100%{transform:translateX(0);} 20%,60%{transform:translateX(-8px);} 40%,80%{transform:translateX(8px);} }
+
+.punches{ display:flex; gap:6px; margin:2px 0 8px; }
+.punch{ width:12px; height:12px; border-radius:50%; border:2px solid rgba(40,34,26,.3);
+  background:transparent; transition:background .2s, border-color .2s, transform .2s; }
+.big-punches{ display:flex; gap:9px; margin:14px 0 2px; }
+.big-punches .punch{ width:16px; height:16px; }
+.remaining-cap{ text-align:center; font-family:var(--font-tick); font-size:11px; letter-spacing:2px;
+  text-transform:uppercase; color:var(--brass-hi); margin:14px 0 0; }
+.big-stamp.transient{ animation:cbStampFlash 1s ease forwards; }
+@keyframes cbStampFlash{
+  0%{ opacity:0; transform:translate(-50%,-50%) rotate(-14deg) scale(2.6); }
+  22%{ opacity:1; transform:translate(-50%,-50%) rotate(-14deg) scale(.9); }
+  34%{ transform:translate(-50%,-50%) rotate(-14deg) scale(1); }
+  72%{ opacity:1; }
+  100%{ opacity:0; transform:translate(-50%,-50%) rotate(-14deg) scale(1.06); }
+}
+
+@keyframes cbRise{ to{ opacity:1; transform:translateY(0);} }
+@keyframes cbPop{ 0%{opacity:0; transform:scale(.9) translateY(10px);} 100%{opacity:1; transform:scale(1) translateY(0);} }
+@keyframes cbStampPop{ 0%{transform:rotate(-12deg) scale(0);} 70%{transform:rotate(-12deg) scale(1.15);} 100%{transform:rotate(-12deg) scale(1);} }
+@keyframes cbSlam{
+  0%{opacity:0; transform:translate(-50%,-50%) rotate(-14deg) scale(3.4);}
+  55%{opacity:1; transform:translate(-50%,-50%) rotate(-14deg) scale(.86);}
+  72%{transform:translate(-50%,-50%) rotate(-14deg) scale(1.08);}
+  100%{transform:translate(-50%,-50%) rotate(-14deg) scale(1);}
+}
+button:focus-visible{ outline:2px solid var(--brass-hi); outline-offset:3px; }
+
+@media (prefers-reduced-motion: reduce){
+  .card,.modal,.pin-modal,.big-stamp.slam,.mini-stamp.pop,.shake{ animation:none !important; transition:none !important; }
+  .card:hover{ transform:none; }
+}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header class="header">
+  <div class="badge">
+    <div class="badge-ring">
+      <span class="badge-top">★ EST. ALWAYS ★</span>
+      <span class="badge-big">#1 DAD</span>
+      <span class="badge-bot">SEASON PASS</span>
+    </div>
+  </div>
+  <p class="eyebrow">All-Access Coupon Book · 2026</p>
+  <h1 class="greeting">Happy<br>Father&rsquo;s Day</h1>
+  <p class="sub">Eight tickets, redeemable on demand. Tap one, press the stamp, and it&rsquo;s yours, Dad.</p>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">0 of 8 redeemed</span>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<footer class="footer">
+  <span class="foot-note">Made with love for the world&rsquo;s #1 Dad</span>
+  <button class="reset-btn" id="resetBtn">Reset booklet</button>
+</footer>
+
+<button class="sound-btn" id="soundBtn" aria-label="Turn sound off">🔊</button>
+
+<script>
+(function(){
+  "use strict";
+
+  var COLORS = { brass:"#d9a441", brassHi:"#f3cf7a", cream:"#f6efe0", slot:"#16223e" };
+
+  var COUPONS = [
+    { id:"c1", n:"01", icon:"🚗", title:"Free Car Wash",         desc:"One sparkling-clean car, washed and dried by me — wax optional.", accent:"#34557f" },
+    { id:"c2", n:"02", icon:"🌱", title:"Mow the Lawn",          desc:"I'll mow the whole lawn — edges, trimming, and cleanup included.", accent:"#3c6b41", uses:3 },
+    { id:"c3", n:"03", icon:"🌿", title:"Weed the Grass",        desc:"Every weed pulled from the yard, roots and all.",                  accent:"#5b7a2e", uses:3 },
+    { id:"c4", n:"04", icon:"🧰", title:"Organize the Garage",   desc:"I'll tidy and organize the whole garage, shelf to floor.",         accent:"#b5532b" },
+    { id:"c5", n:"05", icon:"🪟", title:"Clean Outside Windows", desc:"Streak-free outside windows, all the way around the house.",       accent:"#3a6f8a" },
+    { id:"c6", n:"06", icon:"📚", title:"30-Min Tutoring",       desc:"Half an hour of one-on-one help — tech, an app, or anything to learn.", accent:"#6c3b66", uses:3 },
+    { id:"c7", n:"07", icon:"🗑️", title:"Take Out the Garbage",  desc:"Bins to the curb on collection day — I've got it.",                accent:"#566173", uses:2 },
+    { id:"c8", n:"08", icon:"♻️", title:"Take Out Recycling",    desc:"Sorted and rolled to the curb, every recycling day.",              accent:"#2f8f57", uses:2 }
+  ];
+
+  var STORE_KEY = "fathersday:redeemed";
+
+  // ── Change this 4-digit PIN to whatever you like. It's required to reset the booklet. ──
+  var RESET_PIN = "1234";
+
+  var redeemed = {};        // { id: "JUN 21, 2026" }
+  var muted = false;
+  var openId = null;
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- helpers ---------- */
+  function hexA(hex, a){
+    var h = hex.replace("#","");
+    return "rgba("+parseInt(h.slice(0,2),16)+","+parseInt(h.slice(2,4),16)+","+parseInt(h.slice(4,6),16)+","+a+")";
+  }
+  function today(){
+    return new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}).toUpperCase();
+  }
+  function couponById(id){ for(var i=0;i<COUPONS.length;i++){ if(COUPONS[i].id===id) return COUPONS[i]; } return null; }
+  function usesFor(c){ return c && c.uses ? c.uses : 1; }
+  function countFor(id){ return (redeemed[id] && redeemed[id].count) || 0; }
+  function remainingFor(c){ return usesFor(c) - countFor(c.id); }
+  function isDone(c){ return countFor(c.id) >= usesFor(c); }
+  function punchDotsHTML(c){
+    var total = usesFor(c), used = countFor(c.id), html = "";
+    for(var i=0;i<total;i++){
+      html += '<span class="punch'+(i<used?' used':'')+'"'+(i<used?' style="background:'+c.accent+';border-color:'+c.accent+'"':'')+'></span>';
+    }
+    return html;
+  }
+  function remainingCaptionHTML(c){
+    if(usesFor(c) <= 1) return '';
+    return '<p class="remaining-cap">'+remainingFor(c)+' of '+usesFor(c)+' uses remaining</p>';
+  }
+
+  /* ---------- persistence ---------- */
+  function loadState(cb){
+    var done = false;
+    function finish(obj){ if(!done){ done = true; cb(obj || {}); } }
+    try{
+      if(window.storage){
+        var p = window.storage.get(STORE_KEY);
+        if(p && typeof p.then === "function"){
+          p.then(function(r){ try{ finish(r && r.value ? JSON.parse(r.value) : fromLocal()); }catch(e){ finish(fromLocal()); } })
+           .catch(function(){ finish(fromLocal()); });
+          return;
+        }
+      }
+    }catch(e){}
+    finish(fromLocal());
+  }
+  function fromLocal(){
+    try{ var v = localStorage.getItem(STORE_KEY); if(v) return JSON.parse(v); }catch(e){}
+    return {};
+  }
+  function saveState(next){
+    try{ if(window.storage) window.storage.set(STORE_KEY, JSON.stringify(next), false); }catch(e){}
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(next)); }catch(e){}
+  }
+
+  /* ---------- audio ---------- */
+  var audioCtx = null;
+  function getCtx(){
+    try{
+      if(!audioCtx){ var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null; audioCtx = new AC(); }
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  function tone(freq, dur, type, gain, when, glideTo){
+    var ctx = getCtx(); if(!ctx || muted) return;
+    type = type || "sine"; gain = gain==null?0.2:gain; when = when||0;
+    var t0 = ctx.currentTime + when;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if(glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0+dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0); o.stop(t0+dur+0.03);
+  }
+  function noise(dur, gain, when, lp){
+    var ctx = getCtx(); if(!ctx || muted) return;
+    when = when||0; lp = lp||2000;
+    var t0 = ctx.currentTime + when;
+    var len = Math.max(1, Math.floor(ctx.sampleRate*dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len,2);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value = lp;
+    var g = ctx.createGain(); g.gain.value = gain;
+    src.connect(f).connect(g).connect(ctx.destination);
+    src.start(t0);
+  }
+  var sfx = {
+    click:  function(){ tone(520,0.06,"triangle",0.1); },
+    open:   function(){ tone(300,0.12,"triangle",0.1,0,520); noise(0.06,0.04,0,3200); },
+    redeem: function(){
+      tone(120,0.18,"sine",0.5); noise(0.12,0.18,0,800);
+      tone(1046,0.25,"sine",0.16,0.12); tone(1568,0.3,"sine",0.13,0.16);
+      tone(1318,0.4,"triangle",0.09,0.2); tone(1976,0.5,"sine",0.07,0.27);
+    },
+    reset:  function(){ tone(600,0.32,"sawtooth",0.1,0,180); },
+    toggle: function(){ tone(440,0.05,"square",0.07); },
+    denied: function(){ tone(200,0.16,"sawtooth",0.12); tone(150,0.22,"sawtooth",0.1,0.1); }
+  };
+
+  /* ---------- confetti ---------- */
+  var canvas = document.getElementById("confetti");
+  var particles = [];
+  var raf = null;
+  function fireConfetti(){
+    if(reducedMotion) return;
+    var palette = [COLORS.brass, COLORS.brassHi, "#2c6e63", "#b5532b", "#6c3b66", COLORS.cream];
+    var cx = window.innerWidth/2, cy = window.innerHeight*0.34;
+    for(var i=0;i<100;i++){
+      var a = Math.random()*Math.PI*2, sp = 4+Math.random()*9;
+      particles.push({
+        x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-4,
+        g:0.18+Math.random()*0.1, size:6+Math.random()*8,
+        rot:Math.random()*6.28, vr:(Math.random()-0.5)*0.4,
+        color:palette[i%palette.length], shape:Math.random()<0.5?"r":"c",
+        life:0, ttl:90+Math.random()*50
+      });
+    }
+    if(!raf) loop();
+  }
+  function loop(){
+    var ctx = canvas.getContext("2d");
+    var dpr = window.devicePixelRatio || 1, w = window.innerWidth, h = window.innerHeight;
+    if(canvas.width !== w*dpr || canvas.height !== h*dpr){ canvas.width = w*dpr; canvas.height = h*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    for(var i=particles.length-1;i>=0;i--){
+      var p = particles[i];
+      p.vy += p.g; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+      var alpha = Math.max(0, 1 - p.life/p.ttl);
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+      if(p.shape==="r") ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      else { ctx.beginPath(); ctx.arc(0,0,p.size/2,0,6.28); ctx.fill(); }
+      ctx.restore();
+      if(p.life>p.ttl || p.y>h+50) particles.splice(i,1);
+    }
+    if(particles.length>0) raf = requestAnimationFrame(loop);
+    else { raf = null; ctx.clearRect(0,0,w,h); }
+  }
+
+  /* ---------- build cards ---------- */
+  var grid = document.getElementById("grid");
+  var cardEls = {};
+
+  function buildCards(){
+    grid.innerHTML = "";
+    cardEls = {};
+    COUPONS.forEach(function(c, i){
+      var btn = document.createElement("button");
+      btn.className = "card";
+      btn.style.animationDelay = (i*70)+"ms";
+      btn.setAttribute("aria-label", c.title);
+      btn.innerHTML =
+        '<div class="ticket">' +
+          '<div class="stub" style="background:linear-gradient(180deg,'+hexA(c.accent,0.16)+','+hexA(c.accent,0.05)+')">' +
+            '<span class="stub-bar" style="background:'+c.accent+'"></span>' +
+            '<span class="stub-icon">'+c.icon+'</span>' +
+            '<span class="stub-no">N\u00ba '+c.n+'</span>' +
+          '</div>' +
+          '<span class="perf"></span>' +
+          '<span class="notch top"></span><span class="notch bot"></span>' +
+          '<div class="body">' +
+            '<h3 class="card-title">'+c.title+'</h3>' +
+            '<p class="card-desc">'+c.desc+'</p>' +
+            (usesFor(c)>1 ? '<div class="punches" aria-hidden="true"></div>' : '') +
+            '<span class="card-hint">Tap to redeem \u2192</span>' +
+          '</div>' +
+        '</div>';
+      btn.addEventListener("click", function(){ openCoupon(c.id); });
+      grid.appendChild(btn);
+      cardEls[c.id] = btn;
+      paintCard(c.id, false);
+    });
+  }
+
+  function paintCard(id, animate){
+    var c = couponById(id);
+    var el = cardEls[id]; if(!el) return;
+    var ticket = el.querySelector(".ticket");
+    var hint = el.querySelector(".card-hint");
+    var existing = el.querySelector(".mini-stamp");
+    var punches = el.querySelector(".punches");
+    var multi = usesFor(c) > 1;
+    var used = countFor(id), total = usesFor(c), done = isDone(c);
+
+    if(punches) punches.innerHTML = punchDotsHTML(c);
+
+    if(done){
+      ticket.classList.add("done");
+      el.setAttribute("aria-label", c.title + ", fully redeemed");
+      hint.classList.add("done");
+      hint.textContent = multi ? ("All " + total + " redeemed") : ("Redeemed " + (redeemed[id] ? redeemed[id].last : ""));
+      if(!existing){
+        var stamp = document.createElement("span");
+        stamp.className = "mini-stamp" + (animate ? " pop" : "");
+        stamp.textContent = "REDEEMED";
+        ticket.appendChild(stamp);
+      }
+    } else {
+      ticket.classList.remove("done");
+      if(existing) existing.remove();
+      hint.classList.remove("done");
+      if(multi && used > 0){
+        el.setAttribute("aria-label", c.title + ", " + (total - used) + " of " + total + " left");
+        hint.textContent = (total - used) + " of " + total + " left \u00b7 tap to redeem";
+      } else {
+        el.setAttribute("aria-label", c.title + ", tap to redeem");
+        hint.textContent = multi ? ("Tap to redeem \u00b7 " + total + " uses") : "Tap to redeem \u2192";
+      }
+    }
+  }
+
+  function updateProgress(){
+    var total = 0, used = 0;
+    COUPONS.forEach(function(c){ total += usesFor(c); used += countFor(c.id); });
+    document.getElementById("progressFill").style.width = (total ? used/total*100 : 0)+"%";
+    document.getElementById("progressLabel").textContent = used + " of " + total + " redeemed";
+  }
+
+  /* ---------- modal ---------- */
+  var backdrop = null;
+  function openCoupon(id){
+    sfx.open();
+    openId = id;
+    renderModal();
+  }
+  function closeCoupon(){
+    sfx.click();
+    openId = null;
+    if(backdrop){ backdrop.remove(); backdrop = null; }
+  }
+  function renderModal(){
+    if(backdrop){ backdrop.remove(); backdrop = null; }
+    var c = couponById(openId);
+    if(!c) return;
+    var done = isDone(c);
+    var multi = usesFor(c) > 1;
+    var lastDate = redeemed[c.id] ? redeemed[c.id].last : "";
+
+    backdrop = document.createElement("div");
+    backdrop.className = "backdrop";
+    backdrop.addEventListener("click", closeCoupon);
+
+    var modal = document.createElement("div");
+    modal.className = "modal";
+    modal.setAttribute("role","dialog");
+    modal.setAttribute("aria-modal","true");
+    modal.setAttribute("aria-label", c.title);
+    modal.addEventListener("click", function(e){ e.stopPropagation(); });
+
+    modal.innerHTML =
+      '<button class="close-btn" aria-label="Close coupon">\u2715</button>' +
+      '<div class="big-ticket-wrap">' +
+        '<div class="big-ticket">' +
+          '<div class="big-stub" style="background:linear-gradient(180deg,'+hexA(c.accent,0.18)+','+hexA(c.accent,0.06)+')">' +
+            '<span class="stub-bar" style="background:'+c.accent+'"></span>' +
+            '<span class="big-icon">'+c.icon+'</span>' +
+            '<span class="big-no">N\u00ba '+c.n+'</span>' +
+          '</div>' +
+          '<span class="big-perf"></span>' +
+          '<span class="big-notch top"></span><span class="big-notch bot"></span>' +
+          '<div class="big-body">' +
+            '<p class="big-eyebrow">'+(multi ? ('ADMIT '+usesFor(c)+' \u00b7 GOOD ANY DAY') : 'ADMIT ONE \u00b7 GOOD ANY DAY')+'</p>' +
+            '<h2 class="big-title">'+c.title+'</h2>' +
+            '<p class="big-desc">'+c.desc+'</p>' +
+            (multi ? '<div class="big-punches" aria-hidden="true">'+punchDotsHTML(c)+'</div>' : '') +
+          '</div>' +
+          (done ? stampHTML(lastDate, false) : '') +
+        '</div>' +
+      '</div>' +
+      (done
+        ? doneRowHTML(multi ? ('All '+usesFor(c)+' redeemed') : ('Redeemed \u00b7 '+lastDate))
+        : (remainingCaptionHTML(c) + redeemBtnHTML()));
+
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+
+    modal.querySelector(".close-btn").addEventListener("click", closeCoupon);
+    var rb = modal.querySelector(".redeem-btn");
+    if(rb) rb.addEventListener("click", function(){ redeem(c.id); });
+    var db = modal.querySelector(".done-btn");
+    if(db) db.addEventListener("click", closeCoupon);
+  }
+  function stampHTML(date, slam){
+    return '<div class="big-stamp'+(slam?' slam':'')+'" aria-hidden="true">' +
+      '<span class="big-stamp-text">REDEEMED</span>' +
+      '<span class="big-stamp-date">'+(date||"")+'</span></div>';
+  }
+  function redeemBtnHTML(){
+    return '<button class="redeem-btn"><span class="redeem-btn-inner">Press to redeem</span></button>';
+  }
+  function doneRowHTML(label){
+    return '<div class="done-row"><span class="done-text">'+label+'</span>' +
+      '<button class="done-btn">Done</button></div>';
+  }
+
+  /* ---------- actions ---------- */
+  function redeem(id){
+    var c = couponById(id);
+    if(!c || isDone(c)) return;
+    var date = today();
+    var rec = redeemed[id] || { count:0, last:"" };
+    rec.count += 1; rec.last = date;
+    redeemed[id] = rec;
+    saveState(redeemed);
+    sfx.redeem();
+    fireConfetti();
+    paintCard(id, true);
+    updateProgress();
+
+    if(backdrop && openId === id){
+      var ticket = backdrop.querySelector(".big-ticket");
+      var bp = backdrop.querySelector(".big-punches");
+      if(bp) bp.innerHTML = punchDotsHTML(c);
+
+      if(isDone(c)){
+        if(ticket && !ticket.querySelector(".big-stamp")){
+          var wrap = document.createElement("div");
+          wrap.innerHTML = stampHTML(date, true);
+          ticket.appendChild(wrap.firstChild);
+        }
+        var cap = backdrop.querySelector(".remaining-cap");
+        if(cap) cap.remove();
+        var btn = backdrop.querySelector(".redeem-btn");
+        if(btn){
+          var row = document.createElement("div");
+          row.innerHTML = doneRowHTML(usesFor(c) > 1 ? ("All "+usesFor(c)+" redeemed") : ("Redeemed \u00b7 "+date));
+          var node = row.firstChild;
+          btn.parentNode.replaceChild(node, btn);
+          node.querySelector(".done-btn").addEventListener("click", closeCoupon);
+        }
+      } else {
+        // uses remain — flash a transient stamp, then update the caption
+        if(ticket && !reducedMotion){
+          var t = document.createElement("div");
+          t.innerHTML = stampHTML(date, false);
+          var stampEl = t.firstChild;
+          stampEl.className = "big-stamp transient";
+          var remove = function(){ if(stampEl && stampEl.parentNode) stampEl.parentNode.removeChild(stampEl); };
+          stampEl.addEventListener("animationend", remove);
+          setTimeout(remove, 1200);
+          ticket.appendChild(stampEl);
+        }
+        var capE = backdrop.querySelector(".remaining-cap");
+        if(capE) capE.textContent = remainingFor(c) + " of " + usesFor(c) + " uses remaining";
+      }
+    }
+  }
+  function resetBook(){ openPinReset(); }
+
+  function openPinReset(){
+    sfx.click();
+    var bd = document.createElement("div");
+    bd.className = "backdrop";
+    function cancel(){ bd.remove(); document.removeEventListener("keydown", onKey); }
+    bd.addEventListener("click", cancel);
+
+    var m = document.createElement("div");
+    m.className = "pin-modal";
+    m.setAttribute("role","dialog");
+    m.setAttribute("aria-modal","true");
+    m.setAttribute("aria-label","Enter PIN to reset");
+    m.addEventListener("click", function(e){ e.stopPropagation(); });
+    m.innerHTML =
+      '<div class="pin-lock">\uD83D\uDD12</div>' +
+      '<h2 class="pin-title">Enter PIN to reset</h2>' +
+      '<p class="pin-msg">This clears every redeemed coupon.</p>' +
+      '<input class="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Reset PIN" />' +
+      '<p class="pin-err" role="alert"></p>' +
+      '<div class="pin-actions">' +
+        '<button class="pin-cancel">Cancel</button>' +
+        '<button class="pin-confirm">Reset</button>' +
+      '</div>';
+    bd.appendChild(m);
+    document.body.appendChild(bd);
+
+    var input = m.querySelector(".pin-input");
+    var err = m.querySelector(".pin-err");
+    setTimeout(function(){ input.focus(); }, 30);
+
+    function submit(){
+      if(input.value === RESET_PIN){ cancel(); doReset(); }
+      else {
+        err.textContent = input.value ? "Incorrect PIN" : "Enter your PIN";
+        m.classList.remove("shake"); void m.offsetWidth; m.classList.add("shake");
+        sfx.denied();
+        input.value = ""; input.focus();
+      }
+    }
+    m.querySelector(".pin-confirm").addEventListener("click", submit);
+    m.querySelector(".pin-cancel").addEventListener("click", cancel);
+    input.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); });
+    function onKey(e){ if(e.key === "Escape") cancel(); }
+    document.addEventListener("keydown", onKey);
+  }
+
+  function doReset(){
+    sfx.reset();
+    redeemed = {};
+    saveState(redeemed);
+    COUPONS.forEach(function(c){ paintCard(c.id, false); });
+    updateProgress();
+    if(backdrop && openId) renderModal();
+  }
+
+  /* ---------- wiring ---------- */
+  document.getElementById("resetBtn").addEventListener("click", resetBook);
+  var soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function(){
+    muted = !muted;
+    soundBtn.textContent = muted ? "\uD83D\uDD07" : "\uD83D\uDD0A";
+    soundBtn.setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
+    if(!muted) sfx.toggle();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && openId) closeCoupon();
+  });
+
+  /* ---------- init ---------- */
+  loadState(function(obj){
+    obj = obj || {};
+    var valid = {};
+    COUPONS.forEach(function(c){
+      var v = obj[c.id];
+      if(!v) return;
+      var rec = (typeof v === "string")
+        ? { count:1, last:v }                                   // migrate old single-use format
+        : { count: v.count||0, last: v.last||"" };
+      if(rec.count > usesFor(c)) rec.count = usesFor(c);
+      if(rec.count > 0) valid[c.id] = rec;
+    });
+    redeemed = valid;
+    buildCards();
+    updateProgress();
+  });
+})();
+</script>
+</body>
+</html>
