@@ -144,6 +144,13 @@ body{
 
 .done-row{ margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .done-text{ font-family:var(--font-tick); font-size:12px; letter-spacing:1.5px; color:var(--brass-hi); text-transform:uppercase; }
+.notify-btn{ display:block; text-align:center; text-decoration:none; margin-top:12px;
+  font-family:var(--font-tick); font-size:13px; letter-spacing:2px; text-transform:uppercase;
+  color:var(--brass-hi); background:rgba(217,164,65,.1); border:1px solid rgba(217,164,65,.45);
+  border-radius:99px; padding:12px 0; cursor:pointer; transition:background .2s, transform .08s; }
+.notify-btn:hover{ background:rgba(217,164,65,.18); }
+.notify-btn:active{ transform:translateY(1px); }
+.notify-btn.copied{ background:rgba(47,143,87,.18); border-color:rgba(47,143,87,.6); color:#7dd1a0; }
 .done-btn{ font-family:var(--font-tick); font-size:13px; letter-spacing:2px; text-transform:uppercase;
   color:var(--cream); background:rgba(246,239,224,.1); border:1px solid rgba(246,239,224,.2);
   border-radius:99px; padding:9px 22px; cursor:pointer; }
@@ -253,6 +260,12 @@ button:focus-visible{ outline:2px solid var(--brass-hi); outline-offset:3px; }
 
   // ── Change this 4-digit PIN to whatever you like. It's required to reset the booklet. ──
   var RESET_PIN = "1234";
+
+  // ── Your phone number for the "Let them know" text button. Use digits only, with country
+  //    code (e.g. "15195551234"). Leave "" to just open Messages with no recipient filled in. ──
+  var NOTIFY_PHONE = "2266676773";
+
+  var IS_IOS = /iPad|iPhone|iPod/.test((navigator && navigator.userAgent) || "");
 
   var redeemed = {};        // { id: "JUN 21, 2026" }
   var muted = false;
@@ -527,18 +540,13 @@ button:focus-visible{ outline:2px solid var(--brass-hi); outline-offset:3px; }
           (done ? stampHTML(lastDate, false) : '') +
         '</div>' +
       '</div>' +
-      (done
-        ? doneRowHTML(multi ? ('All '+usesFor(c)+' redeemed') : ('Redeemed \u00b7 '+lastDate))
-        : (remainingCaptionHTML(c) + redeemBtnHTML()));
+      '<div class="actions">' + buildActionsHTML(c) + '</div>';
 
     backdrop.appendChild(modal);
     document.body.appendChild(backdrop);
 
     modal.querySelector(".close-btn").addEventListener("click", closeCoupon);
-    var rb = modal.querySelector(".redeem-btn");
-    if(rb) rb.addEventListener("click", function(){ redeem(c.id); });
-    var db = modal.querySelector(".done-btn");
-    if(db) db.addEventListener("click", closeCoupon);
+    bindActions(c);
   }
   function stampHTML(date, slam){
     return '<div class="big-stamp'+(slam?' slam':'')+'" aria-hidden="true">' +
@@ -551,6 +559,44 @@ button:focus-visible{ outline:2px solid var(--brass-hi); outline-offset:3px; }
   function doneRowHTML(label){
     return '<div class="done-row"><span class="done-text">'+label+'</span>' +
       '<button class="done-btn">Done</button></div>';
+  }
+  function notifyMessage(c){
+    var total = usesFor(c), used = countFor(c.id);
+    var useInfo = total > 1 ? (" (use " + used + " of " + total + ")") : "";
+    return "Dad just redeemed his Father's Day coupon: " + c.title + useInfo + " \uD83C\uDF9F\uFE0F";
+  }
+  function notifyHref(c){
+    var phone = (NOTIFY_PHONE || "").replace(/[^0-9+]/g, "");
+    var sep = IS_IOS ? "&" : "?";
+    return "sms:" + phone + sep + "body=" + encodeURIComponent(notifyMessage(c));
+  }
+  function notifyBtnHTML(c){
+    return '<a class="notify-btn" href="' + notifyHref(c) + '">\uD83D\uDCE3 Let them know</a>';
+  }
+  function buildActionsHTML(c){
+    var inner = isDone(c)
+      ? doneRowHTML(usesFor(c) > 1 ? ("All " + usesFor(c) + " redeemed") : ("Redeemed \u00b7 " + (redeemed[c.id] ? redeemed[c.id].last : "")))
+      : (remainingCaptionHTML(c) + redeemBtnHTML());
+    if(countFor(c.id) > 0) inner += notifyBtnHTML(c);
+    return inner;
+  }
+  function bindActions(c){
+    if(!backdrop) return;
+    var a = backdrop.querySelector(".actions");
+    if(!a) return;
+    var rb = a.querySelector(".redeem-btn");
+    if(rb) rb.addEventListener("click", function(){ redeem(c.id); });
+    var db = a.querySelector(".done-btn");
+    if(db) db.addEventListener("click", closeCoupon);
+    var nb = a.querySelector(".notify-btn");
+    if(nb) nb.addEventListener("click", function(){
+      // copy the text too, as a convenience / desktop fallback
+      try{ if(navigator.clipboard) navigator.clipboard.writeText(notifyMessage(c)); }catch(e){}
+      nb.classList.add("copied");
+      var prev = nb.textContent;
+      nb.textContent = "\u2713 Opening Messages\u2026";
+      setTimeout(function(){ nb.textContent = prev; nb.classList.remove("copied"); }, 1800);
+    });
   }
 
   /* ---------- actions ---------- */
@@ -578,31 +624,20 @@ button:focus-visible{ outline:2px solid var(--brass-hi); outline-offset:3px; }
           wrap.innerHTML = stampHTML(date, true);
           ticket.appendChild(wrap.firstChild);
         }
-        var cap = backdrop.querySelector(".remaining-cap");
-        if(cap) cap.remove();
-        var btn = backdrop.querySelector(".redeem-btn");
-        if(btn){
-          var row = document.createElement("div");
-          row.innerHTML = doneRowHTML(usesFor(c) > 1 ? ("All "+usesFor(c)+" redeemed") : ("Redeemed \u00b7 "+date));
-          var node = row.firstChild;
-          btn.parentNode.replaceChild(node, btn);
-          node.querySelector(".done-btn").addEventListener("click", closeCoupon);
-        }
-      } else {
-        // uses remain — flash a transient stamp, then update the caption
-        if(ticket && !reducedMotion){
-          var t = document.createElement("div");
-          t.innerHTML = stampHTML(date, false);
-          var stampEl = t.firstChild;
-          stampEl.className = "big-stamp transient";
-          var remove = function(){ if(stampEl && stampEl.parentNode) stampEl.parentNode.removeChild(stampEl); };
-          stampEl.addEventListener("animationend", remove);
-          setTimeout(remove, 1200);
-          ticket.appendChild(stampEl);
-        }
-        var capE = backdrop.querySelector(".remaining-cap");
-        if(capE) capE.textContent = remainingFor(c) + " of " + usesFor(c) + " uses remaining";
+      } else if(ticket && !reducedMotion){
+        // uses remain — flash a transient stamp
+        var t = document.createElement("div");
+        t.innerHTML = stampHTML(date, false);
+        var stampEl = t.firstChild;
+        stampEl.className = "big-stamp transient";
+        var remove = function(){ if(stampEl && stampEl.parentNode) stampEl.parentNode.removeChild(stampEl); };
+        stampEl.addEventListener("animationend", remove);
+        setTimeout(remove, 1200);
+        ticket.appendChild(stampEl);
       }
+
+      var actions = backdrop.querySelector(".actions");
+      if(actions){ actions.innerHTML = buildActionsHTML(c); bindActions(c); }
     }
   }
   function resetBook(){ openPinReset(); }
